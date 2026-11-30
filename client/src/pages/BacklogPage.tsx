@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { apiFetch } from '../api'
+import GameArt from '../components/GameArt'
+import StatusPicker from '../components/StatusPicker'
 import { STATUSES, STATUS_LABELS, type BacklogEntryWithGame, type Status } from '../types'
-import { dangerButtonClass, errorClass } from '../ui'
+import { dangerButtonClass, errorClass, linkClass, statusBgClass } from '../ui'
 
 function BacklogPage() {
   const [entries, setEntries] = useState<BacklogEntryWithGame[] | null>(null)
@@ -63,7 +65,7 @@ function BacklogPage() {
     return error ? (
       <p className={errorClass}>Could not load backlog: {error}</p>
     ) : (
-      <p className="text-gray-400">Loading...</p>
+      <p className="text-muted">Loading backlog...</p>
     )
   }
 
@@ -71,22 +73,32 @@ function BacklogPage() {
 
   return (
     <section>
-      <h2 className="mb-4 text-xl font-semibold">My Backlog</h2>
+      <h2 className="mb-8 text-6xl font-extrabold tracking-tight sm:text-7xl">My backlog</h2>
 
-      <div className="mb-4 flex flex-wrap gap-2">
+      {/* Filter tabs double as a count of each status */}
+      <div role="tablist" aria-label="Filter by status" className="mb-8 flex flex-wrap gap-2">
         {(['ALL', ...STATUSES] as const).map((value) => {
           const count =
             value === 'ALL' ? entries.length : entries.filter((e) => e.status === value).length
+          const selected = filter === value
 
           return (
             <button
               key={value}
+              role="tab"
+              aria-selected={selected}
               onClick={() => setFilter(value)}
-              className={`rounded-full px-3 py-1 text-sm ${
-                filter === value ? 'bg-indigo-600' : 'bg-gray-800 hover:bg-gray-700'
+              className={`flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm transition-colors ${
+                selected
+                  ? 'border-paper bg-paper font-bold text-vault'
+                  : 'border-shelf-line text-muted hover:border-muted hover:text-paper'
               }`}
             >
-              {value === 'ALL' ? 'All' : STATUS_LABELS[value]} ({count})
+              {value !== 'ALL' && (
+                <span aria-hidden className={`size-2 rounded-full ${statusBgClass[value]}`} />
+              )}
+              {value === 'ALL' ? 'All' : STATUS_LABELS[value]}
+              <span className={selected ? 'text-vault/70' : 'text-muted/70'}>{count}</span>
             </button>
           )
         })}
@@ -95,43 +107,45 @@ function BacklogPage() {
       {error && <p className={`${errorClass} mb-4`}>{error}</p>}
 
       {entries.length === 0 ? (
-        <p className="text-gray-400">
-          Your backlog is empty.{' '}
-          <Link to="/" className="text-indigo-400 hover:underline">
+        <p className="text-muted">
+          Nothing tracked yet.{' '}
+          <Link to="/" className={linkClass}>
             Browse games
           </Link>{' '}
-          to add some.
+          and use Add to backlog on any game.
         </p>
       ) : visible.length === 0 ? (
-        <p className="text-gray-400">No games with this status.</p>
+        <p className="text-muted">No games are marked {STATUS_LABELS[filter as Status]}.</p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="space-y-3">
           {visible.map((entry) => (
             <li
               key={entry.id}
-              className="flex items-center justify-between gap-4 rounded-md bg-gray-900 px-4 py-3"
+              className="relative flex flex-wrap items-center gap-4 overflow-hidden rounded-md bg-shelf py-3 pl-5 pr-3"
             >
-              <Link to={`/games/${entry.gameId}`} className="font-medium hover:text-indigo-300">
+              {/* Edge stripe in the status color, so a scrolled list still reads by status */}
+              <span
+                aria-hidden
+                className={`absolute inset-y-0 left-0 w-1 ${statusBgClass[entry.status]}`}
+              />
+              <GameArt
+                title={entry.game.title}
+                src={entry.game.backgroundImage}
+                className="h-14 w-20 shrink-0 rounded text-2xl"
+              />
+              <Link
+                to={`/games/${entry.gameId}`}
+                className="min-w-0 flex-1 font-display text-2xl font-bold leading-tight underline-offset-4 hover:underline"
+              >
                 {entry.game.title}
               </Link>
-              <div className="flex items-center gap-2">
-                <select
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusPicker
+                  label={`Status for ${entry.game.title}`}
                   value={entry.status}
-                  disabled={pendingGameId === entry.gameId}
-                  onChange={(e) => changeStatus(entry.gameId, e.target.value as Status)}
-                  className="rounded-md border border-gray-700 bg-gray-950 px-2 py-1 text-sm disabled:opacity-40"
-                >
-                  {STATUSES.map((status) => (
-                    <option key={status} value={status}>
-                      {STATUS_LABELS[status]}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  onClick={() => remove(entry.gameId)}
-                  disabled={pendingGameId === entry.gameId}
-                  className={dangerButtonClass}
-                >
+                  onChange={(status) => changeStatus(entry.gameId, status)}
+                />
+                <button onClick={() => remove(entry.gameId)} className={dangerButtonClass}>
                   Remove
                 </button>
               </div>

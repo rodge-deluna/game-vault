@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router'
+import { Link, Route, Routes } from 'react-router'
 import Navbar from './components/Navbar'
 import RequireAuth from './components/RequireAuth'
 import BacklogPage from './pages/BacklogPage'
@@ -7,12 +7,13 @@ import GamesList from './pages/GamesList'
 import ImportPage from './pages/ImportPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+import { linkClass } from './ui'
 
 function App() {
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-100">
+    <div className="min-h-screen overflow-x-clip">
       <Navbar />
-      <main className="mx-auto max-w-3xl px-4 py-8">
+      <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6">
         <Routes>
           <Route path="/" element={<GamesList />} />
           <Route path="/games/:id" element={<GameDetailPage />} />
@@ -34,7 +35,20 @@ function App() {
               </RequireAuth>
             }
           />
-          <Route path="*" element={<p className="text-gray-400">Page not found.</p>} />
+          <Route
+            path="*"
+            element={
+              <section className="py-16">
+                <h2 className="text-5xl font-extrabold">Page not found</h2>
+                <p className="mt-3 text-muted">
+                  This page doesn&apos;t exist.{' '}
+                  <Link to="/" className={linkClass}>
+                    Go to all games
+                  </Link>
+                </p>
+              </section>
+            }
+          />
         </Routes>
       </main>
     </div>
