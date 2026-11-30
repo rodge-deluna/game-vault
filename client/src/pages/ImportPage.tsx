@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { ApiError, apiFetch } from '../api'
+import GameArt from '../components/GameArt'
 import type { ExternalGame, Game } from '../types'
-import { errorClass, inputClass, primaryButtonClass, secondaryButtonClass } from '../ui'
+import { errorClass, inputClass, linkClass, primaryButtonClass, secondaryButtonClass } from '../ui'
 
 // Import progress for each RAWG result, keyed by externalId
 type ImportState =
@@ -55,64 +56,69 @@ function ImportPage() {
   }
 
   return (
-    <section>
-      <h2 className="mb-1 text-xl font-semibold">Import games</h2>
-      <p className="mb-4 text-sm text-gray-400">
-        Search the RAWG database and add games to GameVault.
+    <section className="max-w-3xl">
+      <h2 className="text-4xl font-bold sm:text-5xl">Import games</h2>
+      <p className="mb-8 mt-3 text-muted">
+        Search the RAWG database and add games to GameVault so anyone can track and review them.
       </p>
 
-      <form onSubmit={handleSearch} className="mb-6 flex gap-2">
-        <input
-          type="search"
-          placeholder="Search RAWG..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className={inputClass}
-        />
+      <form onSubmit={handleSearch} className="mb-8 flex gap-2">
+        <label className="flex-1">
+          <span className="sr-only">Game title</span>
+          <input
+            type="search"
+            placeholder="Game title, e.g. Hollow Knight"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className={inputClass}
+          />
+        </label>
         <button type="submit" disabled={searching} className={primaryButtonClass}>
-          {searching ? 'Searching...' : 'Search'}
+          {searching ? 'Searching...' : 'Search RAWG'}
         </button>
       </form>
 
       {error && <p className={`${errorClass} mb-4`}>{error}</p>}
 
-      {results && results.length === 0 && <p className="text-gray-400">No results.</p>}
+      {results && results.length === 0 && (
+        <p className="text-muted">RAWG has no games with that title. Check the spelling.</p>
+      )}
 
-      <ul className="space-y-2">
+      <ul className="divide-y divide-shelf-line/60">
         {results?.map((game) => {
           const importState = imports[game.externalId]
+          const year = game.releaseDate?.slice(0, 4)
 
           return (
-            <li key={game.externalId} className="flex items-center gap-4 rounded-md bg-gray-900 p-3">
-              {game.backgroundImage ? (
-                <img
-                  src={game.backgroundImage}
-                  alt=""
-                  className="h-14 w-24 shrink-0 rounded object-cover"
-                />
-              ) : (
-                <div className="h-14 w-24 shrink-0 rounded bg-gray-800" />
-              )}
+            <li key={game.externalId} className="flex items-center gap-4 py-3">
+              <GameArt
+                title={game.title}
+                src={game.backgroundImage}
+                className="h-16 w-28 shrink-0 rounded text-xl"
+              />
 
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">{game.title}</p>
-                <p className="truncate text-sm text-gray-400">
-                  {[game.releaseDate?.slice(0, 4), game.genres.join(', ')]
-                    .filter(Boolean)
-                    .join(' · ')}
+                <p className="truncate font-display text-base font-semibold leading-snug">
+                  {game.title}
+                </p>
+                <p className="flex gap-4 truncate text-sm text-muted">
+                  {year && <span>{year}</span>}
+                  {game.genres.length > 0 && (
+                    <span className="truncate">{game.genres.join(', ')}</span>
+                  )}
                 </p>
               </div>
 
-              <div className="shrink-0 text-sm">
+              <div className="shrink-0 text-right text-sm">
                 {importState?.state === 'imported' ? (
-                  <Link
-                    to={`/games/${importState.gameId}`}
-                    className="text-green-400 hover:underline"
-                  >
-                    Imported, view →
-                  </Link>
+                  <div className="flex flex-col items-end gap-0.5">
+                    <span className="text-playing">Imported</span>
+                    <Link to={`/games/${importState.gameId}`} className={linkClass}>
+                      View game
+                    </Link>
+                  </div>
                 ) : importState?.state === 'exists' ? (
-                  <span className="text-gray-400">Already in GameVault</span>
+                  <span className="text-muted">Already in GameVault</span>
                 ) : (
                   <div className="flex flex-col items-end gap-1">
                     <button

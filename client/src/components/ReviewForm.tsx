@@ -1,5 +1,13 @@
 import { useState, type FormEvent } from 'react'
-import { errorClass, inputClass, primaryButtonClass, secondaryButtonClass } from '../ui'
+import {
+  errorClass,
+  inputClass,
+  labelClass,
+  primaryButtonClass,
+  secondaryButtonClass,
+  selectClass,
+} from '../ui'
+import Rating from './Rating'
 
 // The API accepts 0.5 to 5 in 0.5 steps
 const RATING_OPTIONS = Array.from({ length: 10 }, (_, i) => (i + 1) / 2)
@@ -40,30 +48,41 @@ function ReviewForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3 rounded-md bg-gray-900 p-4">
-      <label className="flex items-center gap-3 text-sm">
-        Rating
-        <select
-          value={rating}
-          onChange={(e) => setRating(Number(e.target.value))}
-          className="rounded-md border border-gray-700 bg-gray-950 px-2 py-1"
-        >
-          {RATING_OPTIONS.map((value) => (
-            <option key={value} value={value}>
-              {value.toFixed(1)}
-            </option>
-          ))}
-        </select>
-        <span className="text-gray-400">/ 5</span>
-      </label>
+    <form onSubmit={handleSubmit} className="space-y-4 rounded-md bg-shelf p-5">
+      <div>
+        <label htmlFor="review-rating" className={labelClass}>
+          Your rating
+        </label>
+        <div className="flex items-center gap-3">
+          <select
+            id="review-rating"
+            value={rating}
+            onChange={(e) => setRating(Number(e.target.value))}
+            className={selectClass}
+          >
+            {RATING_OPTIONS.map((value) => (
+              <option key={value} value={value}>
+                {value.toFixed(1)}
+              </option>
+            ))}
+          </select>
+          <Rating value={rating} size="lg" />
+        </div>
+      </div>
 
-      <textarea
-        placeholder="What did you think? (optional)"
-        value={comment}
-        onChange={(e) => setComment(e.target.value)}
-        rows={3}
-        className={inputClass}
-      />
+      <div>
+        <label htmlFor="review-comment" className={labelClass}>
+          Comment <span className="font-normal text-muted">(optional)</span>
+        </label>
+        <textarea
+          id="review-comment"
+          placeholder="What stood out, good or bad?"
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+          rows={4}
+          className={`${inputClass} bg-vault`}
+        />
+      </div>
 
       {error && <p className={errorClass}>{error}</p>}
 
