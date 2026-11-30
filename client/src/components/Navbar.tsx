@@ -16,7 +16,7 @@ function Navbar() {
       <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 sm:px-6">
         <Link
           to="/"
-          className="mr-2 font-display text-xl font-bold leading-none tracking-tight"
+          className="mr-2 font-display text-xl font-bold leading-none"
         >
           GameVault
         </Link>
