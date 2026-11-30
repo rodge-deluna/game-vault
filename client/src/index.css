@@ -3,7 +3,7 @@
 /* GameVault design tokens. Tailwind turns each --color-* into utilities
    (bg-vault, text-paper, border-shelf-line, ...) and each --font-* into font-*. */
 @theme {
-  --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --font-display: "Unbounded", system-ui, sans-serif;
   --font-sans: "Atkinson Hyperlegible", system-ui, sans-serif;
 
   --color-vault: #1d1930; /* page background */
@@ -34,7 +34,8 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    line-height: 1;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 

@@ -35,7 +35,7 @@ function RegisterPage() {
 
   return (
     <section className="mx-auto max-w-sm py-8">
-      <h2 className="text-6xl font-extrabold tracking-tight">Create account</h2>
+      <h2 className="text-4xl font-bold">Create account</h2>
       <p className="mb-8 mt-3 text-muted">
         Track what you&apos;re playing, what you finished and what you gave up on.
       </p>

@@ -39,7 +39,7 @@ function App() {
             path="*"
             element={
               <section className="py-16">
-                <h2 className="text-5xl font-extrabold">Page not found</h2>
+                <h2 className="text-4xl font-bold">Page not found</h2>
                 <p className="mt-3 text-muted">
                   This page doesn&apos;t exist.{' '}
                   <Link to="/" className={linkClass}>

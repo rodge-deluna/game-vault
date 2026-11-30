@@ -59,7 +59,7 @@ function GamesList() {
     <section>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-6xl font-extrabold tracking-tight sm:text-7xl">Games</h2>
+          <h2 className="text-4xl font-bold sm:text-5xl">Games</h2>
           {pagination && (
             <p className="mt-2 text-muted">
               {pagination.total} {pagination.total === 1 ? 'game' : 'games'}
@@ -101,7 +101,7 @@ function GamesList() {
                   className="aspect-[4/3] w-full"
                 />
               </div>
-              <p className="mt-3 font-display text-2xl font-bold leading-tight underline-offset-4 group-hover:underline">
+              <p className="mt-3 font-display text-base font-semibold leading-snug underline-offset-4 group-hover:underline">
                 {game.title}
               </p>
               <div className="mt-1 flex items-center justify-between gap-2 text-sm text-muted">

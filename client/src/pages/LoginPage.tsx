@@ -32,7 +32,7 @@ function LoginPage() {
 
   return (
     <section className="mx-auto max-w-sm py-8">
-      <h2 className="text-6xl font-extrabold tracking-tight">Log in</h2>
+      <h2 className="text-4xl font-bold">Log in</h2>
       <p className="mb-8 mt-3 text-muted">Pick up your backlog where you left it.</p>
 
       <form onSubmit={handleSubmit} className="space-y-5">

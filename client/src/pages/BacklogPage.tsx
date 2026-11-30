@@ -73,7 +73,7 @@ function BacklogPage() {
 
   return (
     <section>
-      <h2 className="mb-8 text-6xl font-extrabold tracking-tight sm:text-7xl">My backlog</h2>
+      <h2 className="mb-8 text-4xl font-bold sm:text-5xl">My backlog</h2>
 
       {/* Filter tabs double as a count of each status */}
       <div role="tablist" aria-label="Filter by status" className="mb-8 flex flex-wrap gap-2">
@@ -131,11 +131,11 @@ function BacklogPage() {
               <GameArt
                 title={entry.game.title}
                 src={entry.game.backgroundImage}
-                className="h-14 w-20 shrink-0 rounded text-2xl"
+                className="h-14 w-20 shrink-0 rounded text-xl"
               />
               <Link
                 to={`/games/${entry.gameId}`}
-                className="min-w-0 flex-1 font-display text-2xl font-bold leading-tight underline-offset-4 hover:underline"
+                className="min-w-0 flex-1 font-display text-base font-semibold leading-snug underline-offset-4 hover:underline"
               >
                 {entry.game.title}
               </Link>

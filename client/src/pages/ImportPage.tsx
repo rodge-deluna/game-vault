@@ -57,7 +57,7 @@ function ImportPage() {
 
   return (
     <section className="max-w-3xl">
-      <h2 className="text-6xl font-extrabold tracking-tight sm:text-7xl">Import games</h2>
+      <h2 className="text-4xl font-bold sm:text-5xl">Import games</h2>
       <p className="mb-8 mt-3 text-muted">
         Search the RAWG database and add games to GameVault so anyone can track and review them.
       </p>
@@ -94,11 +94,11 @@ function ImportPage() {
               <GameArt
                 title={game.title}
                 src={game.backgroundImage}
-                className="h-16 w-28 shrink-0 rounded text-2xl"
+                className="h-16 w-28 shrink-0 rounded text-xl"
               />
 
               <div className="min-w-0 flex-1">
-                <p className="truncate font-display text-2xl font-bold leading-tight">
+                <p className="truncate font-display text-base font-semibold leading-snug">
                   {game.title}
                 </p>
                 <p className="flex gap-4 truncate text-sm text-muted">

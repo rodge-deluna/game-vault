@@ -14,7 +14,7 @@ function GameArt({ title, src, className = '' }: GameArtProps) {
   return (
     <div
       aria-hidden
-      className={`flex items-center justify-center bg-shelf font-display text-5xl font-extrabold text-muted/50 ${className}`}
+      className={`flex items-center justify-center bg-shelf font-display text-4xl font-bold text-muted/50 ${className}`}
     >
       {title.charAt(0).toUpperCase()}
     </div>

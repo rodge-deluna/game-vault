@@ -102,7 +102,9 @@ function GameDetailPage() {
     <article>
       {/* Full-bleed hero: the art runs edge to edge and the title sits over its fading base */}
       <header className="relative left-1/2 -mt-8 w-screen -translate-x-1/2">
-        <div className="relative h-[clamp(16rem,55vh,34rem)] overflow-hidden bg-shelf">
+        {/* The title block sits inside the art's box, pinned to its bottom, so a
+            long title grows the hero instead of spilling over the content below */}
+        <div className="relative flex min-h-[clamp(16rem,55vh,34rem)] items-end overflow-hidden bg-shelf">
           {game.backgroundImage && (
             <img
               src={game.backgroundImage}
@@ -111,13 +113,12 @@ function GameDetailPage() {
             />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-vault via-vault/60 to-transparent" />
-        </div>
 
-        <div className="relative mx-auto -mt-40 max-w-6xl px-4 sm:-mt-48 sm:px-6">
+        <div className="relative mx-auto w-full max-w-6xl px-4 pt-24 sm:px-6">
           <Link to="/" className="text-sm text-muted hover:text-paper">
             All games
           </Link>
-          <h2 className="mt-3 max-w-4xl text-6xl font-extrabold tracking-tight sm:text-8xl">
+          <h2 className="mt-3 max-w-4xl text-4xl font-bold sm:text-6xl">
             {game.title}
           </h2>
           <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-muted">
@@ -136,11 +137,12 @@ function GameDetailPage() {
             )}
           </div>
         </div>
+        </div>
       </header>
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_20rem]">
         <section className="order-2 max-w-2xl space-y-5 lg:order-1">
-          <h3 className="text-4xl font-bold">Reviews</h3>
+          <h3 className="text-2xl font-semibold">Reviews</h3>
 
           {user &&
             (!myReview ? (
@@ -222,7 +224,7 @@ function GameDetailPage() {
 
         <aside className="order-1 lg:order-2">
           <section className="rounded-md bg-shelf p-5 lg:sticky lg:top-6">
-            <h3 className="mb-4 text-2xl font-bold">Your backlog</h3>
+            <h3 className="mb-4 text-lg font-semibold">Your backlog</h3>
 
             {actionError && <p className={`${errorClass} mb-3`}>{actionError}</p>}
 
