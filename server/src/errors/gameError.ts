@@ -10,3 +10,10 @@ export class GameAlreadyExistsError extends Error {
         this.name = "GameAlreadyExistsError";
     }
 }
+
+export class RawgGameNotFoundError extends Error {
+    constructor() {
+        super("Game not found on RAWG");
+        this.name = "RawgGameNotFoundError";
+    }
+}

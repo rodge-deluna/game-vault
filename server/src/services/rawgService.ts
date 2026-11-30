@@ -1,3 +1,5 @@
+import { RawgGameNotFoundError } from "../errors/gameError.js";
+
 const RAWG_BASE_URL = "https://api.rawg.io/api";
 
 type RawgGame = {
@@ -76,6 +78,10 @@ export async function getGameById(externalId: number) {
     url.searchParams.set("key", apiKey);
 
     const response = await fetch(url);
+
+    if (response.status === 404) {
+        throw new RawgGameNotFoundError();
+    }
 
     if (!response.ok) {
         throw new Error("Failed to fetch game from RAWG");

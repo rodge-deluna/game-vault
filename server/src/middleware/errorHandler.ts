@@ -3,7 +3,8 @@ import { Prisma } from "@prisma/client";
 
 import {
     GameAlreadyExistsError,
-    GameNotFoundError
+    GameNotFoundError,
+    RawgGameNotFoundError
 } from "../errors/gameError.js";
 import {
     ReviewNotFoundError,
@@ -25,6 +26,7 @@ export const errorHandler: ErrorRequestHandler = (
 ) => {
     if (
         error instanceof GameNotFoundError ||
+        error instanceof RawgGameNotFoundError ||
         error instanceof ReviewNotFoundError ||
         error instanceof UserNotFoundError ||
         error instanceof BacklogNotFoundError
