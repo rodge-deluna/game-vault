@@ -8,6 +8,9 @@ function BacklogPage() {
   const [entries, setEntries] = useState<BacklogEntryWithGame[] | null>(null)
   const [filter, setFilter] = useState<Status | 'ALL'>('ALL')
   const [error, setError] = useState<string | null>(null)
+  // The game whose row has a request in progress; its controls are disabled
+  // so a double-click can't send the same request twice
+  const [pendingGameId, setPendingGameId] = useState<number | null>(null)
 
   useEffect(() => {
     let ignore = false
@@ -29,6 +32,7 @@ function BacklogPage() {
   // the list is the only thing on the page that changes.
   async function changeStatus(gameId: number, status: Status) {
     setError(null)
+    setPendingGameId(gameId)
     try {
       await apiFetch(`/games/${gameId}/backlog`, { method: 'PATCH', body: { status } })
       setEntries((current) =>
@@ -37,16 +41,21 @@ function BacklogPage() {
       )
     } catch (err) {
       setError((err as Error).message)
+    } finally {
+      setPendingGameId(null)
     }
   }
 
   async function remove(gameId: number) {
     setError(null)
+    setPendingGameId(gameId)
     try {
       await apiFetch(`/games/${gameId}/backlog`, { method: 'DELETE' })
       setEntries((current) => current?.filter((entry) => entry.gameId !== gameId) ?? null)
     } catch (err) {
       setError((err as Error).message)
+    } finally {
+      setPendingGameId(null)
     }
   }
 
@@ -108,8 +117,9 @@ function BacklogPage() {
               <div className="flex items-center gap-2">
                 <select
                   value={entry.status}
+                  disabled={pendingGameId === entry.gameId}
                   onChange={(e) => changeStatus(entry.gameId, e.target.value as Status)}
-                  className="rounded-md border border-gray-700 bg-gray-950 px-2 py-1 text-sm"
+                  className="rounded-md border border-gray-700 bg-gray-950 px-2 py-1 text-sm disabled:opacity-40"
                 >
                   {STATUSES.map((status) => (
                     <option key={status} value={status}>
@@ -117,7 +127,11 @@ function BacklogPage() {
                     </option>
                   ))}
                 </select>
-                <button onClick={() => remove(entry.gameId)} className={dangerButtonClass}>
+                <button
+                  onClick={() => remove(entry.gameId)}
+                  disabled={pendingGameId === entry.gameId}
+                  className={dangerButtonClass}
+                >
                   Remove
                 </button>
               </div>
