@@ -143,9 +143,14 @@ function BacklogPage() {
                 <StatusPicker
                   label={`Status for ${entry.game.title}`}
                   value={entry.status}
+                  disabled={pendingGameId === entry.gameId}
                   onChange={(status) => changeStatus(entry.gameId, status)}
                 />
-                <button onClick={() => remove(entry.gameId)} className={dangerButtonClass}>
+                <button
+                  onClick={() => remove(entry.gameId)}
+                  disabled={pendingGameId === entry.gameId}
+                  className={dangerButtonClass}
+                >
                   Remove
                 </button>
               </div>
