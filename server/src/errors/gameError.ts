@@ -5,9 +5,13 @@ export class GameNotFoundError extends Error {
 }
 
 export class GameAlreadyExistsError extends Error {
-    constructor() {
+    // Local id of the game that was already imported, so the client can link to it
+    gameId: number;
+
+    constructor(gameId: number) {
         super("Game has already been imported");
         this.name = "GameAlreadyExistsError";
+        this.gameId = gameId;
     }
 }
 

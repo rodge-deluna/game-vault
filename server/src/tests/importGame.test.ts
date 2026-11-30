@@ -79,10 +79,10 @@ describe("Import RAWG game", () => {
         expect(response.body.genre).toBeNull();
     });
 
-    it("returns 409 when the game was already imported", async () => {
-        mockRawg(rawgEldenRing);
+    it("returns 409 with the existing game's id when already imported", async () => {
+        const fetchSpy = mockRawg(rawgEldenRing);
 
-        await request(app)
+        const first = await request(app)
             .post("/external-games/326243/import")
             .set("Authorization", `Bearer ${token}`);
 
@@ -91,7 +91,10 @@ describe("Import RAWG game", () => {
             .set("Authorization", `Bearer ${token}`);
 
         expect(response.status).toBe(409);
+        expect(response.body.gameId).toBe(first.body.id);
         expect(await prisma.game.count()).toBe(1);
+        // The second import is answered locally without calling RAWG
+        expect(fetchSpy).toHaveBeenCalledTimes(1);
     });
 
     it("requires authentication", async () => {

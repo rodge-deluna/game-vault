@@ -48,10 +48,16 @@ export const errorHandler: ErrorRequestHandler = (
         });
     }
 
+    if (error instanceof GameAlreadyExistsError) {
+        return res.status(409).json({
+            message: error.message,
+            gameId: error.gameId
+        });
+    }
+
     if (
         error instanceof ReviewAlreadyExistsError ||
-        error instanceof BacklogAlreadyExistsError ||
-        error instanceof GameAlreadyExistsError
+        error instanceof BacklogAlreadyExistsError
     ) {
         return res.status(409).json({
             message: error.message

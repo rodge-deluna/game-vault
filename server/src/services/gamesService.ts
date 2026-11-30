@@ -169,7 +169,23 @@ export async function ensureGameExists(id: number) {
     }
 }
 
+async function findGameIdByExternalId(externalId: number) {
+    const game = await prisma.game.findUnique({
+        where: { externalId },
+        select: { id: true }
+    });
+
+    return game?.id ?? null;
+}
+
 export async function importGame(externalId: number) {
+    // Check locally first so an already-imported game doesn't use up a RAWG request
+    const existingId = await findGameIdByExternalId(externalId);
+
+    if (existingId !== null) {
+        throw new GameAlreadyExistsError(existingId);
+    }
+
     const externalGame = await rawgService.getGameById(externalId);
 
     try {
@@ -189,7 +205,12 @@ export async function importGame(externalId: number) {
             err instanceof Prisma.PrismaClientKnownRequestError &&
             err.code === "P2002"
         ) {
-            throw new GameAlreadyExistsError();
+            // Someone else imported it between our check and the insert
+            const existingId = await findGameIdByExternalId(externalId);
+
+            if (existingId !== null) {
+                throw new GameAlreadyExistsError(existingId);
+            }
         }
 
         throw err;

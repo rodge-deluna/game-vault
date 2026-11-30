@@ -9,8 +9,15 @@ import { errorClass, inputClass, linkClass, primaryButtonClass, secondaryButtonC
 type ImportState =
   | { state: 'importing' }
   | { state: 'imported'; gameId: number }
-  | { state: 'exists' }
+  | { state: 'exists'; gameId: number }
   | { state: 'error'; message: string }
+
+// The API's 409 body for an already-imported game: { message, gameId }
+function existingGameId(err: unknown): number | null {
+  if (!(err instanceof ApiError) || err.status !== 409) return null
+  const gameId = (err.body as { gameId?: unknown } | null)?.gameId
+  return typeof gameId === 'number' ? gameId : null
+}
 
 function ImportPage() {
   const [query, setQuery] = useState('')
@@ -46,9 +53,10 @@ function ImportPage() {
       const game = await apiFetch<Game>(`/external-games/${externalId}/import`, { method: 'POST' })
       result = { state: 'imported', gameId: game.id }
     } catch (err) {
+      const existingId = existingGameId(err)
       result =
-        err instanceof ApiError && err.status === 409
-          ? { state: 'exists' }
+        existingId !== null
+          ? { state: 'exists', gameId: existingId }
           : { state: 'error', message: (err as Error).message }
     }
 
@@ -118,7 +126,12 @@ function ImportPage() {
                     </Link>
                   </div>
                 ) : importState?.state === 'exists' ? (
-                  <span className="text-muted">Already in GameVault</span>
+                  <div className="flex flex-col items-end gap-0.5">
+                    <span className="text-muted">Already in GameVault</span>
+                    <Link to={`/games/${importState.gameId}`} className={linkClass}>
+                      View game
+                    </Link>
+                  </div>
                 ) : (
                   <div className="flex flex-col items-end gap-1">
                     <button

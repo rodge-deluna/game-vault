@@ -2,12 +2,15 @@ const AUTH_STORAGE_KEY = 'gamevault_auth'
 
 // Error thrown for any non-2xx response. `message` comes from the API's
 // { message } error body, so it can be shown to the user directly.
+// `body` is the full parsed error body, for endpoints that send extra fields.
 export class ApiError extends Error {
   status: number
+  body: unknown
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, body: unknown = null) {
     super(message)
     this.status = status
+    this.body = body
   }
 }
 
@@ -51,7 +54,7 @@ export async function apiFetch<T>(
 
   if (!res.ok) {
     const body = await res.json().catch(() => null)
-    throw new ApiError(res.status, body?.message ?? `Request failed (${res.status})`)
+    throw new ApiError(res.status, body?.message ?? `Request failed (${res.status})`, body)
   }
 
   // 204 No Content (e.g. deletes) has no body to parse
