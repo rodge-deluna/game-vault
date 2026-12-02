@@ -83,7 +83,7 @@ function GameDetailPage() {
   const myReview = user ? reviews.find((review) => review.userId === user.id) : undefined
   const otherReviews = reviews.filter((review) => review !== myReview)
 
-  async function saveReview(rating: number, comment: string | undefined) {
+  async function saveReview(rating: number, comment: string | null) {
     const body = { rating, comment }
 
     if (myReview) {

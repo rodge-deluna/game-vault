@@ -135,6 +135,28 @@ describe("Reviews", () => {
         expect(response.body.comment).toBe("Updated review");
     });
 
+    it("clears the comment when the owner updates it to null", async () => {
+        const review = await prisma.review.create({
+            data: {
+                rating: 4,
+                comment: "Remove me",
+                gameId,
+                userId: userAId
+            }
+        });
+
+        const response = await request(app)
+            .put(`/reviews/${review.id}`)
+            .set("Authorization", `Bearer ${tokenA}`)
+            .send({
+                rating: 4,
+                comment: null
+            });
+
+        expect(response.status).toBe(200);
+        expect(response.body.comment).toBeNull();
+    });
+
     it("prevents another user from updating the review", async () => {
         const review = await prisma.review.create({
             data: {
