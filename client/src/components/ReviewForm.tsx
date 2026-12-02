@@ -16,7 +16,7 @@ type ReviewFormProps = {
   initialRating?: number
   initialComment?: string | null
   submitLabel: string
-  onSubmit: (rating: number, comment: string | undefined) => Promise<void>
+  onSubmit: (rating: number, comment: string | null) => Promise<void>
   onCancel?: () => void
 }
 
@@ -38,8 +38,9 @@ function ReviewForm({
     setError(null)
 
     try {
-      // The API rejects an empty comment, so send none instead
-      await onSubmit(rating, comment.trim() || undefined)
+      // The API rejects an empty string. null (unlike undefined, which JSON
+      // drops) also clears an existing comment.
+      await onSubmit(rating, comment.trim() || null)
     } catch (err) {
       setError((err as Error).message)
     } finally {

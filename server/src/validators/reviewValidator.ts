@@ -10,7 +10,8 @@ export const createReviewSchema = z.object({
                 message: "Rating must be in 0.5 increments"
             }
         ),
-    comment: z.string().trim().min(1, "Comment cannot be empty").optional(),
+    // null means "no comment"; leaving it out of an update keeps the current one
+    comment: z.string().trim().min(1, "Comment cannot be empty").nullable().optional(),
 });
 
 export const reviewIdParamSchema = z.object({
