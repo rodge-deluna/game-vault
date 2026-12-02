@@ -29,6 +29,11 @@ export type Review = {
   userId: number
 }
 
+// GET /games/:id/reviews includes the reviewer's username
+export type ReviewWithUser = Review & {
+  user: { username: string }
+}
+
 export const STATUSES = ['WISHLIST', 'PLAYING', 'COMPLETED', 'DROPPED'] as const
 
 export type Status = (typeof STATUSES)[number]

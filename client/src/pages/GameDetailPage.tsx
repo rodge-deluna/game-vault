@@ -9,7 +9,7 @@ import {
   type BacklogEntry,
   type BacklogEntryWithGame,
   type GameWithStats,
-  type Review,
+  type ReviewWithUser,
 } from '../types'
 import {
   dangerButtonClass,
@@ -24,7 +24,7 @@ function GameDetailPage() {
   const { user } = useAuth()
 
   const [game, setGame] = useState<GameWithStats | null>(null)
-  const [reviews, setReviews] = useState<Review[]>([])
+  const [reviews, setReviews] = useState<ReviewWithUser[]>([])
   const [backlogEntry, setBacklogEntry] = useState<BacklogEntry | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -41,7 +41,7 @@ function GameDetailPage() {
 
     Promise.all([
       apiFetch<GameWithStats>(`/games/${id}`),
-      apiFetch<Review[]>(`/games/${id}/reviews`),
+      apiFetch<ReviewWithUser[]>(`/games/${id}/reviews`),
       // The API has no "is this game in my backlog?" endpoint, so fetch the
       // whole backlog and look for it
       user ? apiFetch<BacklogEntryWithGame[]>('/users/me/backlog') : Promise.resolve([]),
@@ -207,8 +207,7 @@ function GameDetailPage() {
             {otherReviews.map((review) => (
               <li key={review.id} className="py-4">
                 <div className="flex items-center justify-between gap-4">
-                  {/* The reviews endpoint returns userId but not username */}
-                  <p className="text-sm text-muted">Player #{review.userId}</p>
+                  <p className="text-sm text-muted">{review.user.username}</p>
                   <span className="flex items-center gap-2">
                     <Rating value={review.rating} />
                     <span className="text-sm font-bold">{review.rating.toFixed(1)}</span>

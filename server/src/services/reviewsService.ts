@@ -34,7 +34,13 @@ export async function getReviewsByGameId(gameId: number) {
     await ensureGameExists(gameId);
 
     return prisma.review.findMany({
-        where: { gameId }
+        where: { gameId },
+        // Select only the username so the email and password hash are never sent
+        include: {
+            user: {
+                select: { username: true }
+            }
+        }
     });
 }
 

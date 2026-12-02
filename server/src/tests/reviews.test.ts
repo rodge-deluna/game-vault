@@ -93,6 +93,25 @@ describe("Reviews", () => {
         );
     });
 
+    it("lists a game's reviews with only the reviewer's username", async () => {
+        await prisma.review.create({
+            data: {
+                rating: 4,
+                comment: "Great game",
+                gameId,
+                userId: userAId
+            }
+        });
+
+        const response = await request(app)
+            .get(`/games/${gameId}/reviews`);
+
+        expect(response.status).toBe(200);
+        expect(response.body).toHaveLength(1);
+        // toEqual is exact, so this fails if email or password is ever included
+        expect(response.body[0].user).toEqual({ username: "userA" });
+    });
+
     it("allows the owner to update their review", async () => {
         const review = await prisma.review.create({
             data: {
