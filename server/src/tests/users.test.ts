@@ -156,3 +156,58 @@ describe("DELETE /users/me", () => {
         expect(user).not.toBeNull();
     })
 })
+// GET /users and GET /users/:userId work without logging in, so they must
+// only return public fields. These tests stop the email leak from coming back.
+describe("GET /users", () => {
+    beforeEach(async () => {
+        await prisma.user.deleteMany();
+
+        await request(app)
+            .post("/users")
+            .send({ username: "testuser", email: "test@example.com", password: "password123" });
+
+        await request(app)
+            .post("/users")
+            .send({ username: "otheruser", email: "other@example.com", password: "password123" });
+    });
+
+    it("lists users with only their id and username", async () => {
+        const response = await request(app).get("/users");
+
+        expect(response.status).toBe(200);
+        expect(response.body).toHaveLength(2);
+
+        for (const user of response.body) {
+            expect(Object.keys(user).sort()).toEqual(["id", "username"]);
+        }
+
+        expect(JSON.stringify(response.body)).not.toContain("@example.com");
+    });
+});
+
+describe("GET /users/:userId", () => {
+    let userId: number;
+
+    beforeEach(async () => {
+        await prisma.user.deleteMany();
+
+        const response = await request(app)
+            .post("/users")
+            .send({ username: "testuser", email: "test@example.com", password: "password123" });
+
+        userId = response.body.id;
+    });
+
+    it("returns only the user's id and username", async () => {
+        const response = await request(app).get(`/users/${userId}`);
+
+        expect(response.status).toBe(200);
+        expect(response.body).toEqual({ id: userId, username: "testuser" });
+    });
+
+    it("returns 404 for a user that doesn't exist", async () => {
+        const response = await request(app).get(`/users/${userId + 1}`);
+
+        expect(response.status).toBe(404);
+    });
+});
