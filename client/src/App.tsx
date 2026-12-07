@@ -51,6 +51,16 @@ function App() {
           />
         </Routes>
       </main>
+      {/* RAWG's API terms require crediting them, with a link, wherever their data is shown. */}
+      <footer className="border-t border-shelf-line/60">
+        <p className="mx-auto max-w-6xl px-4 py-6 text-sm text-muted sm:px-6">
+          Game data and images from{' '}
+          <a href="https://rawg.io" target="_blank" rel="noreferrer" className={linkClass}>
+            RAWG
+          </a>
+          . GameVault is not affiliated with RAWG or any game publisher.
+        </p>
+      </footer>
     </div>
   )
 }
