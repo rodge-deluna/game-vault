@@ -10,10 +10,12 @@ import RegisterPage from './pages/RegisterPage'
 import { linkClass } from './ui'
 
 function App() {
+  // A full-height column whose main area grows, so the footer sits at the
+  // bottom of the screen even on short pages.
   return (
-    <div className="min-h-screen overflow-x-clip">
+    <div className="flex min-h-screen flex-col overflow-x-clip">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-8 sm:px-6">
         <Routes>
           <Route path="/" element={<GamesList />} />
           <Route path="/games/:id" element={<GameDetailPage />} />
