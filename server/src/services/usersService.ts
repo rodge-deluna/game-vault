@@ -17,22 +17,32 @@ export async function createUser(data: CreateUserInput) {
     return removePassword(user);
 }
 
+// The only user fields that public endpoints may return. Listing the safe
+// fields (instead of removing the private ones) means a field added to User
+// later stays private until someone chooses to add it here.
+const publicUserSelect = {
+    id: true,
+    username: true
+} as const;
+
 export async function getUserById(userId: number) {
     const user = await prisma.user.findUnique({
-        where: { id: userId }
+        where: { id: userId },
+        select: publicUserSelect
     });
 
     if (!user) {
         throw new UserNotFoundError();
     }
 
-    return removePassword(user);
+    return user;
 }
 
 export async function getUsers() {
-    const users = await prisma.user.findMany();
-
-    return users.map(removePassword);
+    return prisma.user.findMany({
+        select: publicUserSelect,
+        orderBy: { id: "asc" }
+    });
 }
 
 export async function getMyReviews(userId: number) {
