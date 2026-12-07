@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://game-vault-production-c4da6855.up.railway.app/:path*" },
+    { "source": "/:path*", "destination": "/index.html" }
+  ]
+}
