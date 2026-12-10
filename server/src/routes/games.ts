@@ -7,6 +7,7 @@ import {
     validateParams
 } from "../middleware/validate.js";
 import { authenticate } from "../middleware/authenticate.js";
+import { requireAdmin } from "../middleware/requireAdmin.js";
 
 const router = Router();
 
@@ -14,10 +15,13 @@ router.get("/", validateQuery(getGamesQuerySchema), getGames);
 
 router.get("/:id", validateParams(gameIdParamSchema), getGameById);
 
-router.post("/", authenticate, validateBody(createGameSchema), createGame);
+// Games are shared by every user (deleting one also deletes everyone's reviews
+// and backlog entries for it), so only admins may add, change or delete them.
+// Regular users add games through the RAWG import instead.
+router.post("/", authenticate, requireAdmin, validateBody(createGameSchema), createGame);
 
-router.put("/:id", authenticate, validateParams(gameIdParamSchema), validateBody(createGameSchema), updateGame);
+router.put("/:id", authenticate, requireAdmin, validateParams(gameIdParamSchema), validateBody(createGameSchema), updateGame);
 
-router.delete("/:id", authenticate, validateParams(gameIdParamSchema), deleteGame);
+router.delete("/:id", authenticate, requireAdmin, validateParams(gameIdParamSchema), deleteGame);
 
 export default router;

@@ -211,3 +211,27 @@ describe("GET /users/:userId", () => {
         expect(response.status).toBe(404);
     });
 });
+
+describe("user roles", () => {
+    beforeEach(async () => {
+        await prisma.user.deleteMany();
+    });
+
+    it("ignores a role sent when signing up", async () => {
+        const response = await request(app)
+            .post("/users")
+            .send({
+                username: "sneakyuser",
+                email: "sneaky@example.com",
+                password: "password123",
+                role: "ADMIN"
+            });
+
+        expect(response.status).toBe(201);
+
+        const user = await prisma.user.findUnique({
+            where: { email: "sneaky@example.com" }
+        });
+        expect(user?.role).toBe("USER");
+    });
+});

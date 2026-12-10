@@ -12,7 +12,7 @@ import {
     ReviewAlreadyExistsError
 } from "../errors/reviewError.js";
 import { UserNotFoundError } from "../errors/userError.js";
-import { InvalidCredentialsError } from "../errors/authError.js";
+import { AdminRequiredError, InvalidCredentialsError } from "../errors/authError.js";
 import {
     BacklogAlreadyExistsError,
     BacklogNotFoundError
@@ -42,7 +42,10 @@ export const errorHandler: ErrorRequestHandler = (
         });
     }
 
-    if (error instanceof ReviewForbiddenError) {
+    if (
+        error instanceof ReviewForbiddenError ||
+        error instanceof AdminRequiredError
+    ) {
         return res.status(403).json({
             message: error.message
         });
