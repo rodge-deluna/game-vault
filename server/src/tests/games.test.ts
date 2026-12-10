@@ -2,6 +2,7 @@ import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
 import app from "../app.js";
 import prisma from "../db/prisma.js";
+import { createTestUserAndLogin } from "./helpers/auth.js";
 import { title } from "node:process";
 
 describe("GET /games", () => {
@@ -221,6 +222,13 @@ describe("POST /games", () => {
             });
 
         token = loginResponse.body.token;
+
+        // Adding, changing and deleting games is admin-only. There is no API to
+        // become an admin (by design), so the test user is promoted in the database.
+        await prisma.user.update({
+            where: { email: "test@example.com" },
+            data: { role: "ADMIN" }
+        });
     });
 
     it("creates a game", async () => {
@@ -293,6 +301,13 @@ describe("PUT /games/:id", () => {
             });
 
         token = loginResponse.body.token;
+
+        // Adding, changing and deleting games is admin-only. There is no API to
+        // become an admin (by design), so the test user is promoted in the database.
+        await prisma.user.update({
+            where: { email: "test@example.com" },
+            data: { role: "ADMIN" }
+        });
     });
 
     it("updates a game", async () => {
@@ -398,6 +413,13 @@ describe("DELETE /games/:id", () => {
             });
 
         token = loginResponse.body.token;
+
+        // Adding, changing and deleting games is admin-only. There is no API to
+        // become an admin (by design), so the test user is promoted in the database.
+        await prisma.user.update({
+            where: { email: "test@example.com" },
+            data: { role: "ADMIN" }
+        });
     });
 
     it("deletes a game", async () => {
@@ -459,5 +481,86 @@ describe("DELETE /games/:id", () => {
         });
 
         expect(existingGame).not.toBeNull();
+    });
+});
+
+// Games are shared by every user, so a regular (non-admin) account must not be
+// able to add, change or delete them. 403 means "logged in, but not allowed".
+describe("game writes by a regular user", () => {
+    let token: string;
+    let gameId: number;
+
+    beforeEach(async () => {
+        await prisma.game.deleteMany();
+        await prisma.user.deleteMany();
+
+        ({ token } = await createTestUserAndLogin({
+            username: "regularuser",
+            email: "regular@example.com",
+            password: "password123"
+        }));
+
+        const game = await prisma.game.create({
+            data: { title: "Sekiro", genre: "Action Adventure" }
+        });
+        gameId = game.id;
+    });
+
+    it("forbids creating a game", async () => {
+        const response = await request(app)
+            .post("/games")
+            .set("Authorization", `Bearer ${token}`)
+            .send({ title: "Fake Game", genre: "Spam" });
+
+        expect(response.status).toBe(403);
+        expect(await prisma.game.count()).toBe(1);
+    });
+
+    it("forbids updating a game", async () => {
+        const response = await request(app)
+            .put(`/games/${gameId}`)
+            .set("Authorization", `Bearer ${token}`)
+            .send({ title: "Renamed", genre: "Spam" });
+
+        expect(response.status).toBe(403);
+
+        const game = await prisma.game.findUnique({ where: { id: gameId } });
+        expect(game?.title).toBe("Sekiro");
+    });
+
+    it("forbids deleting a game", async () => {
+        const response = await request(app)
+            .delete(`/games/${gameId}`)
+            .set("Authorization", `Bearer ${token}`);
+
+        expect(response.status).toBe(403);
+
+        const game = await prisma.game.findUnique({ where: { id: gameId } });
+        expect(game).not.toBeNull();
+    });
+
+    it("takes effect as soon as the admin role is removed", async () => {
+        // The role is read from the database on each request, so a token issued
+        // while the user was an admin stops working for admin routes right away.
+        await prisma.user.update({
+            where: { email: "regular@example.com" },
+            data: { role: "ADMIN" }
+        });
+
+        const asAdmin = await request(app)
+            .put(`/games/${gameId}`)
+            .set("Authorization", `Bearer ${token}`)
+            .send({ title: "Sekiro", genre: "Action" });
+        expect(asAdmin.status).toBe(200);
+
+        await prisma.user.update({
+            where: { email: "regular@example.com" },
+            data: { role: "USER" }
+        });
+
+        const afterDemotion = await request(app)
+            .delete(`/games/${gameId}`)
+            .set("Authorization", `Bearer ${token}`);
+        expect(afterDemotion.status).toBe(403);
     });
 });

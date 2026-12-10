@@ -39,7 +39,8 @@ model User {
   username String   @unique
   email    String   @unique
   password String
-  reviews  Review[] 
+  role     Role     @default(USER)
+  reviews  Review[]
   backlogs Backlog[]
 
   @@map("users")
@@ -62,4 +63,9 @@ enum Status {
   PLAYING
   COMPLETED
   DROPPED
+}
+
+enum Role {
+  USER
+  ADMIN
 }
